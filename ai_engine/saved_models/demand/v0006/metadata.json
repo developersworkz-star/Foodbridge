@@ -1,0 +1,68 @@
+{
+  "task": "regression",
+  "target": "requested_servings",
+  "unit": "servings/day",
+  "num_features": [
+    "dow",
+    "month",
+    "is_weekend",
+    "temp_c",
+    "rainfall_mm",
+    "req_lag1",
+    "req_lag7",
+    "req_roll7",
+    "req_roll28",
+    "req_trend",
+    "donated_roll7",
+    "fulfil_rate_roll7"
+  ],
+  "cat_features": [
+    "location_id",
+    "food_category"
+  ],
+  "selected_model": "ridge",
+  "test_metrics": {
+    "mae": 3.151,
+    "rmse": 4.616,
+    "r2": 0.8383,
+    "n": 8820
+  },
+  "interval": {
+    "abs_residual_quantiles_validation": {
+      "q50": 2.391,
+      "q80": 5.23,
+      "q90": 7.423
+    },
+    "nominal_coverage": 0.8,
+    "empirical_coverage_on_test": 0.824,
+    "share_of_test_days_at_or_above_prediction_minus_q50": 0.768
+  },
+  "target_mean": 12.237,
+  "category_means": {
+    "bakery": 13.396,
+    "beverages": 4.449,
+    "cooked_meals": 29.84,
+    "dairy": 6.011,
+    "packaged": 10.43,
+    "produce": 10.432
+  },
+  "improvement_over_best_baseline_pct": -0.8,
+  "beats_baseline": false,
+  "trained_on": {
+    "dataset": "food_demand_dataset.csv",
+    "dataset_sha256_16": "542c68a7febdad36",
+    "rows": 43860,
+    "is_synthetic": true,
+    "real_rows": 0
+  },
+  "evaluation_note": "SYNTHETIC-DATA EXPERIMENT: scores reflect the generator's assumptions, not real demand.",
+  "name": "demand",
+  "version": "v0006",
+  "trained_at": "2026-12-21T06:09:57+00:00",
+  "environment": {
+    "python": "3.13.3",
+    "scikit_learn": "1.5.2",
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  }
+}

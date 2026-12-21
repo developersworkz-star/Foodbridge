@@ -1,0 +1,65 @@
+{
+  "task": "regression",
+  "target": "surplus_meals",
+  "unit": "meals",
+  "num_features": [
+    "meals_prepared",
+    "dow",
+    "month",
+    "is_weekend",
+    "temp_c",
+    "rainfall_mm",
+    "humidity_pct",
+    "sold_lag1",
+    "sold_lag7",
+    "sold_roll7",
+    "surplus_lag1",
+    "surplus_lag7",
+    "surplus_roll7",
+    "prepared_roll7",
+    "sell_through_roll7",
+    "prep_vs_recent_sales",
+    "days_of_history"
+  ],
+  "cat_features": [
+    "restaurant_type",
+    "food_category"
+  ],
+  "selected_model": "gradient_boosting",
+  "test_metrics": {
+    "mae": 27.512,
+    "rmse": 39.605,
+    "r2": 0.3921,
+    "n": 5266
+  },
+  "interval": {
+    "abs_residual_quantiles_validation": {
+      "q50": 22.501,
+      "q80": 45.751,
+      "q90": 63.569
+    },
+    "nominal_coverage": 0.8,
+    "empirical_coverage_on_test": 0.828,
+    "share_of_test_days_at_or_above_prediction_minus_q50": 0.78
+  },
+  "target_mean": 39.846,
+  "improvement_over_best_baseline_pct": 15.0,
+  "beats_baseline": true,
+  "trained_on": {
+    "dataset": "restaurant_surplus_dataset.csv",
+    "dataset_sha256_16": "4ea168d7050d1021",
+    "rows": 26221,
+    "is_synthetic": true,
+    "real_rows": 0
+  },
+  "evaluation_note": "SYNTHETIC-DATA EXPERIMENT: scores show how well the pipeline recovers assumptions built into the generator, not real restaurant performance.",
+  "name": "surplus",
+  "version": "v0001",
+  "trained_at": "2026-12-10T11:27:04+00:00",
+  "environment": {
+    "python": "3.12.3",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4"
+  }
+}

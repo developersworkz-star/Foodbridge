@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "foodbridge-4d403",
+    "dev": "foodbridge-4d403",
+    "prod": "foodbridge-prod"
+  }
+}

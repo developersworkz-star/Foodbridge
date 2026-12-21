@@ -1,0 +1,193 @@
+{
+  "model": "demand",
+  "version": "v0006",
+  "generated_at": "2026-12-21T06:09:57+00:00",
+  "dataset": {
+    "dataset": "food_demand_dataset.csv",
+    "dataset_sha256_16": "542c68a7febdad36",
+    "rows": 43860,
+    "is_synthetic": true,
+    "real_rows": 0
+  },
+  "cleaning": {
+    "rows_in": 43904,
+    "dropped_missing_core_fields": 0,
+    "duplicates_removed": 44,
+    "dropped_invalid_quantities": 0,
+    "fulfilled_above_requested_set_to_missing": 0,
+    "temp_c_out_of_range_set_to_missing": 0,
+    "rainfall_mm_out_of_range_set_to_missing": 0,
+    "outliers_flagged_not_removed": 697,
+    "rows_out": 43860
+  },
+  "environment": {
+    "python": "3.13.3",
+    "scikit_learn": "1.5.2",
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "selected_model": "ridge",
+  "comparison": [
+    {
+      "model": "global_mean",
+      "kind": "baseline",
+      "val": {
+        "mae": 8.434,
+        "rmse": 12.906,
+        "r2": -0.0562,
+        "n": 8760
+      },
+      "test": {
+        "mae": 7.948,
+        "rmse": 11.515,
+        "r2": -0.0067,
+        "n": 8820
+      }
+    },
+    {
+      "model": "location_category_weekday_mean",
+      "kind": "baseline",
+      "val": {
+        "mae": 4.037,
+        "rmse": 6.058,
+        "r2": 0.7673,
+        "n": 8760
+      },
+      "test": {
+        "mae": 3.126,
+        "rmse": 4.674,
+        "r2": 0.8341,
+        "n": 8820
+      }
+    },
+    {
+      "model": "same_weekday_last_week",
+      "kind": "baseline",
+      "val": {
+        "mae": 4.58,
+        "rmse": 6.687,
+        "r2": 0.7164,
+        "n": 8760
+      },
+      "test": {
+        "mae": 4.261,
+        "rmse": 6.246,
+        "r2": 0.7038,
+        "n": 8820
+      }
+    },
+    {
+      "model": "ridge",
+      "kind": "model",
+      "val": {
+        "mae": 3.361,
+        "rmse": 4.858,
+        "r2": 0.8504,
+        "n": 8760
+      },
+      "test": {
+        "mae": 3.151,
+        "rmse": 4.616,
+        "r2": 0.8383,
+        "n": 8820
+      }
+    },
+    {
+      "model": "random_forest",
+      "kind": "model",
+      "val": {
+        "mae": 3.401,
+        "rmse": 4.918,
+        "r2": 0.8466,
+        "n": 8760
+      },
+      "test": {
+        "mae": 3.175,
+        "rmse": 4.639,
+        "r2": 0.8366,
+        "n": 8820
+      }
+    },
+    {
+      "model": "gradient_boosting",
+      "kind": "model",
+      "val": {
+        "mae": 3.385,
+        "rmse": 4.947,
+        "r2": 0.8448,
+        "n": 8760
+      },
+      "test": {
+        "mae": 3.111,
+        "rmse": 4.567,
+        "r2": 0.8417,
+        "n": 8820
+      }
+    }
+  ],
+  "test_metrics": {
+    "mae": 3.151,
+    "rmse": 4.616,
+    "r2": 0.8383,
+    "n": 8820
+  },
+  "best_baseline": "location_category_weekday_mean",
+  "improvement_over_best_baseline_pct": -0.8,
+  "interval": {
+    "abs_residual_quantiles_validation": {
+      "q50": 2.391,
+      "q80": 5.23,
+      "q90": 7.423
+    },
+    "nominal_coverage": 0.8,
+    "empirical_coverage_on_test": 0.824,
+    "share_of_test_days_at_or_above_prediction_minus_q50": 0.768
+  },
+  "unseen_group_test": {
+    "held_out_groups": [
+      "Chennai-Central",
+      "Vijayawada-North"
+    ],
+    "unseen_groups": {
+      "mae": 3.475,
+      "rmse": 4.917,
+      "r2": 0.8718,
+      "n": 1764
+    },
+    "same_rows_if_groups_were_seen": {
+      "mae": 3.438,
+      "rmse": 4.808,
+      "r2": 0.8774,
+      "n": 1764
+    },
+    "baseline_on_same_rows": {
+      "global_mean": {
+        "mae": 9.327,
+        "rmse": 14.041,
+        "r2": -0.0455,
+        "n": 1764
+      },
+      "location_category_weekday_mean": {
+        "mae": 3.369,
+        "rmse": 4.773,
+        "r2": 0.8792,
+        "n": 1764
+      },
+      "same_weekday_last_week": {
+        "mae": 4.601,
+        "rmse": 6.436,
+        "r2": 0.7803,
+        "n": 1764
+      }
+    }
+  },
+  "feature_importances": [],
+  "split": {
+    "train_rows": 26280,
+    "val_rows": 8760,
+    "test_rows": 8820,
+    "validation_starts": "2025-03-14",
+    "test_starts": "2025-08-07"
+  },
+  "target_mean_train": 12.237
+}

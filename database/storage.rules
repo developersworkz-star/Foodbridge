@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// NOTE: Cloud Storage for Firebase requires the Blaze plan (since Feb 2026).
+// On the free Spark plan this file is NOT deployed and the app stores images in
+// Firestore instead (see frontend/src/services/uploadService.ts).
+// It is kept ready for an optional upgrade.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function role() { return request.auth.token.get('role', ''); }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function isImage() { return request.resource.contentType.matches('image/(jpeg|png|webp)'); }
+    function isDoc() { return request.resource.contentType.matches('image/(jpeg|png)|application/pdf'); }
+
+    match /food/{uid}/{file} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid
+        && role() == 'donor' && isImage() && request.resource.size < 1 * 1024 * 1024;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /verification/{uid}/{file} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if signedIn() && request.auth.uid == uid
+        && (role() == 'donor' || role() == 'ngo')
+        && isDoc() && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

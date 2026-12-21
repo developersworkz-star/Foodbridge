@@ -1,0 +1,245 @@
+{
+  "model": "surplus",
+  "version": "v0006",
+  "generated_at": "2026-12-21T06:09:27+00:00",
+  "dataset": {
+    "dataset": "restaurant_surplus_dataset.csv",
+    "dataset_sha256_16": "4ea168d7050d1021",
+    "rows": 26221,
+    "is_synthetic": true,
+    "real_rows": 0
+  },
+  "cleaning": {
+    "rows_in": 26355,
+    "dropped_missing_core_fields": 83,
+    "duplicates_removed": 39,
+    "dropped_invalid_quantities": 12,
+    "temp_c_out_of_range_set_to_missing": 6,
+    "rainfall_mm_out_of_range_set_to_missing": 0,
+    "humidity_pct_out_of_range_set_to_missing": 0,
+    "missing_values_remaining": {
+      "temp_c": 814,
+      "rainfall_mm": 800,
+      "humidity_pct": 811,
+      "food_category": 104
+    },
+    "outliers_flagged_not_removed": 287,
+    "rows_out": 26221
+  },
+  "environment": {
+    "python": "3.13.3",
+    "scikit_learn": "1.5.2",
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "selected_model": "gradient_boosting",
+  "comparison": [
+    {
+      "model": "global_mean",
+      "kind": "baseline",
+      "val": {
+        "mae": 39.165,
+        "rmse": 54.242,
+        "r2": -0.0015,
+        "n": 5240
+      },
+      "test": {
+        "mae": 36.271,
+        "rmse": 50.879,
+        "r2": -0.0033,
+        "n": 5266
+      }
+    },
+    {
+      "model": "restaurant_weekday_mean",
+      "kind": "baseline",
+      "val": {
+        "mae": 35.804,
+        "rmse": 49.03,
+        "r2": 0.1817,
+        "n": 5240
+      },
+      "test": {
+        "mae": 32.367,
+        "rmse": 45.132,
+        "r2": 0.2106,
+        "n": 5266
+      }
+    },
+    {
+      "model": "same_weekday_last_week",
+      "kind": "baseline",
+      "val": {
+        "mae": 46.707,
+        "rmse": 68.485,
+        "r2": -0.5965,
+        "n": 5240
+      },
+      "test": {
+        "mae": 41.053,
+        "rmse": 62.923,
+        "r2": -0.5345,
+        "n": 5266
+      }
+    },
+    {
+      "model": "ridge",
+      "kind": "model",
+      "val": {
+        "mae": 30.558,
+        "rmse": 41.869,
+        "r2": 0.4033,
+        "n": 5240
+      },
+      "test": {
+        "mae": 27.864,
+        "rmse": 39.56,
+        "r2": 0.3935,
+        "n": 5266
+      }
+    },
+    {
+      "model": "random_forest",
+      "kind": "model",
+      "val": {
+        "mae": 30.43,
+        "rmse": 41.664,
+        "r2": 0.4091,
+        "n": 5240
+      },
+      "test": {
+        "mae": 27.486,
+        "rmse": 39.58,
+        "r2": 0.3929,
+        "n": 5266
+      }
+    },
+    {
+      "model": "gradient_boosting",
+      "kind": "model",
+      "val": {
+        "mae": 30.347,
+        "rmse": 41.757,
+        "r2": 0.4065,
+        "n": 5240
+      },
+      "test": {
+        "mae": 27.43,
+        "rmse": 39.409,
+        "r2": 0.3981,
+        "n": 5266
+      }
+    }
+  ],
+  "test_metrics": {
+    "mae": 27.43,
+    "rmse": 39.409,
+    "r2": 0.3981,
+    "n": 5266
+  },
+  "best_baseline": "restaurant_weekday_mean",
+  "improvement_over_best_baseline_pct": 15.3,
+  "interval": {
+    "abs_residual_quantiles_validation": {
+      "q50": 22.517,
+      "q80": 46.057,
+      "q90": 64.251
+    },
+    "nominal_coverage": 0.8,
+    "empirical_coverage_on_test": 0.832,
+    "share_of_test_days_at_or_above_prediction_minus_q50": 0.779
+  },
+  "unseen_group_test": {
+    "held_out_groups": [
+      "R003",
+      "R004",
+      "R015",
+      "R021",
+      "R024",
+      "R031",
+      "R034"
+    ],
+    "unseen_groups": {
+      "mae": 23.871,
+      "rmse": 33.28,
+      "r2": 0.3511,
+      "n": 1026
+    },
+    "same_rows_if_groups_were_seen": {
+      "mae": 23.357,
+      "rmse": 32.972,
+      "r2": 0.3631,
+      "n": 1026
+    },
+    "baseline_on_same_rows": {
+      "global_mean": {
+        "mae": 32.941,
+        "rmse": 42.286,
+        "r2": -0.0476,
+        "n": 1026
+      },
+      "restaurant_weekday_mean": {
+        "mae": 29.104,
+        "rmse": 39.707,
+        "r2": 0.0763,
+        "n": 1026
+      },
+      "same_weekday_last_week": {
+        "mae": 35.219,
+        "rmse": 53.517,
+        "r2": -0.678,
+        "n": 1026
+      }
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "meals_prepared",
+      "importance": 0.5868
+    },
+    {
+      "feature": "prep_vs_recent_sales",
+      "importance": 0.1842
+    },
+    {
+      "feature": "dow",
+      "importance": 0.0597
+    },
+    {
+      "feature": "sold_lag7",
+      "importance": 0.0277
+    },
+    {
+      "feature": "sold_lag1",
+      "importance": 0.0217
+    },
+    {
+      "feature": "prepared_roll7",
+      "importance": 0.0187
+    },
+    {
+      "feature": "is_weekend",
+      "importance": 0.0164
+    },
+    {
+      "feature": "surplus_lag7",
+      "importance": 0.0139
+    },
+    {
+      "feature": "sold_roll7",
+      "importance": 0.0136
+    },
+    {
+      "feature": "surplus_roll7",
+      "importance": 0.0122
+    }
+  ],
+  "split": {
+    "train_rows": 15715,
+    "val_rows": 5240,
+    "test_rows": 5266,
+    "validation_starts": "2025-03-14",
+    "test_starts": "2025-08-07"
+  },
+  "target_mean_train": 39.846
+}

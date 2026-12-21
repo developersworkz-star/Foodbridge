@@ -1,0 +1,23 @@
+# OPTIONAL: weekly check whether enough NEW validated real data exists to retrain, and whether a candidate beats the
+# active model on a real hold-out. It never promotes a worse model. Promoted models appear as an artifact to review and
+# commit; the running backend only changes when you deploy them.
+# Needs the repository secret FIREBASE_CREDENTIALS_JSON (the service-account JSON) and FIREBASE_PROJECT_ID.
+name: retrain-check
+on:
+  schedule: [{ cron: "0 3 * * 1" }]
+  workflow_dispatch:
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_CREDENTIALS_JSON: ${{ secrets.FIREBASE_CREDENTIALS_JSON }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt
+      - run: python -m ai_engine.training.retrain --model surplus
+      - run: python -m ai_engine.training.retrain --model demand
+      - uses: actions/upload-artifact@v4
+        with: { name: saved-models, path: ai_engine/saved_models }

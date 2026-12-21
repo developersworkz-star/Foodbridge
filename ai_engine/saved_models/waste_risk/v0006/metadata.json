@@ -1,0 +1,52 @@
+{
+  "task": "classification",
+  "labels": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "num_features": [
+    "quantity_servings",
+    "hours_to_expiry",
+    "request_count",
+    "requested_servings_so_far",
+    "coverage",
+    "nearest_ngo_km",
+    "ngos_within_10km",
+    "ngo_fulfilment_rate",
+    "local_demand_servings_per_day",
+    "quantity_vs_demand",
+    "listed_hour",
+    "is_weekend"
+  ],
+  "cat_features": [
+    "food_category"
+  ],
+  "selected_model": "logistic_regression",
+  "test_metrics": {
+    "accuracy": 0.7473,
+    "precision_macro": 0.7486,
+    "recall_macro": 0.7444,
+    "f1_macro": 0.7462,
+    "n": 1508
+  },
+  "rule_based_test_f1_macro": 0.5776,
+  "trained_on": {
+    "dataset": "food_waste_risk_dataset.csv",
+    "dataset_sha256_16": "30449b07836193f7",
+    "rows": 8000,
+    "is_synthetic": true,
+    "real_rows": 0
+  },
+  "eligible_for_production": false,
+  "evaluation_note": "SYNTHETIC-DATA EXPERIMENT. Not used in production: the live risk score is the rule-based one. A trained model needs at least 500 real outcome-labelled listings.",
+  "name": "waste_risk",
+  "version": "v0006",
+  "trained_at": "2026-12-21T06:10:19+00:00",
+  "environment": {
+    "python": "3.13.3",
+    "scikit_learn": "1.5.2",
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  }
+}

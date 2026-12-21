@@ -1,0 +1,34 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  backend-and-ai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt
+      - name: Train models for this environment (so inference tests run instead of skipping)
+        run: python -m ai_engine.training.train_all --keep
+      - run: cd backend && python -m pytest -q
+      - run: python -m pytest -q ai_engine/tests
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd frontend && npm install
+      - run: cd frontend && npm test
+      - run: cd frontend && npm run build
+  firestore-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install -g firebase-tools
+      - run: npm --prefix database/rules_tests install
+      - run: firebase emulators:exec --only firestore --project demo-foodbridge "npm --prefix database/rules_tests test"

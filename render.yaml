@@ -1,0 +1,30 @@
+# Render Blueprint for the API (free plan). Render > New > Blueprint > pick this repo.
+# Free web services sleep after ~15 minutes without traffic and take about a minute to wake; the filesystem is ephemeral
+# (anything written while running is lost), so models are trained at BUILD time and retraining results must be committed.
+services:
+  - type: web
+    name: foodbridge-api
+    runtime: python
+    plan: free
+    region: singapore                      # closest Render region to India; change if you prefer
+    autoDeploy: true
+    healthCheckPath: /health
+    # Build: install, then train the models for THIS Python/scikit-learn (about 2 minutes). The API imports ai_engine from the repo root.
+    buildCommand: pip install -r backend/requirements.txt && python -m ai_engine.training.train_all --keep
+    # --proxy-headers makes rate limiting see each visitor's real IP instead of Render's proxy.
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_ENV
+        value: production
+      - key: FIREBASE_PROJECT_ID
+        sync: false                        # set in the dashboard
+      - key: FIREBASE_CREDENTIALS_JSON
+        sync: false                        # paste the whole service-account JSON (production project)
+      - key: CORS_ORIGINS
+        sync: false                        # your Vercel URL, e.g. https://foodbridge.vercel.app (comma-separate several)
+      - key: CRON_SECRET
+        generateValue: true                # also add it to GitHub secrets for the expiry sweep
+      - key: LOCAL_TIMEZONE
+        value: Asia/Kolkata

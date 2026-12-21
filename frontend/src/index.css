@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: 248 250 247;        /* #F8FAF7 */
+    --surface: 255 255 255;
+    --ink: 31 41 55;          /* #1F2937 */
+    --muted: 100 112 128;
+    --line: 223 229 221;
+    --brand: 22 101 52;       /* #166534 */
+    --brand-fg: 248 250 247;
+    --accent: 16 185 129;     /* #10B981 */
+    --warn: 180 105 4;        /* readable amber on light */
+    --danger: 185 28 28;
+  }
+  .dark {
+    --bg: 14 22 18;
+    --surface: 22 33 27;
+    --ink: 236 241 237;
+    --muted: 157 172 162;
+    --line: 42 58 49;
+    --brand: 52 211 153;      /* emerald, readable on dark */
+    --brand-fg: 10 26 18;
+    --accent: 16 185 129;
+    --warn: 245 158 11;
+    --danger: 248 113 113;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer utilities {
+  .skeleton { @apply animate-pulse rounded-xl bg-line/70; }
+}

@@ -1,0 +1,25 @@
+# secrets
+.env
+.env.*
+!.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+serviceAccountKey.json
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# node
+node_modules/
+dist/
+# firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+# os
+.DS_Store
+
+# backups contain personal data
+backups/

@@ -1,0 +1,171 @@
+rules_version = '2';
+
+// FoodBridge Firestore rules (v2, Phase 6 security hardening).
+// v2 closes every client write that the backend already performs, and type-checks the few fields people may still edit.
+// Principle: default deny. Roles come ONLY from custom claims set by the backend.
+// Anything transactional (requests, assignments, quantity, impact) is written by
+// the FastAPI backend through the Admin SDK, which bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function role() { return request.auth.token.get('role', ''); }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function isOwner(id) { return signedIn() && uid() == id; }
+    function isVerified() { return request.auth.token.get('verified', false) == true; }
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function strOk(v, maxLen) { return v is string && v.size() > 0 && v.size() <= maxLen; }
+    function strMax(v, maxLen) { return v is string && v.size() <= maxLen; }
+    function listMax(v, n) { return v is list && v.size() <= n; }
+    function numOrNull(v) { return v == null || (v is number && v >= 0 && v <= 100000000); }
+
+    // ---------- users ----------
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, delete: if false;                       // backend only
+      // role / status / verified can never be changed by the client
+      allow update: if isOwner(userId)
+        && changedKeys().hasOnly(['name', 'phone', 'fcm_tokens', 'updated_at'])
+        && strOk(request.resource.data.name, 100)
+        && listMax(request.resource.data.get('fcm_tokens', []), 10)
+        && (request.resource.data.get('phone', null) == null || strMax(request.resource.data.get('phone', null), 20));
+    }
+
+    // ---------- donor / NGO / volunteer profiles ----------
+    // Public document: name, type, coarse location, verification badge.
+    // Sensitive details (exact address, phone, documents) live in /private/details.
+    match /businesses/{id} {
+      allow read: if signedIn();
+      allow create, delete: if false;
+      allow update: if isOwner(id)
+        && changedKeys().hasOnly(['name', 'description', 'updated_at'])
+        && strOk(request.resource.data.name, 120)
+        && (request.resource.data.get('description', null) == null || strMax(request.resource.data.get('description', null), 500));
+      match /private/{doc} {
+        allow read, write: if isOwner(id) || isAdmin();
+      }
+    }
+
+    match /ngos/{id} {
+      allow read: if signedIn();
+      allow create, delete: if false;
+      // verification_status, fulfilment_rate are NOT client-writable
+      allow update: if isOwner(id)
+        && changedKeys().hasOnly(['name', 'description', 'categories_accepted',
+             'daily_requirement_kg', 'storage_capacity_kg', 'people_supported',
+             'pickup_windows', 'updated_at'])
+        && strOk(request.resource.data.name, 120)
+        && strMax(request.resource.data.get('description', ''), 500)
+        && listMax(request.resource.data.get('categories_accepted', []), 10)
+        && listMax(request.resource.data.get('pickup_windows', []), 7)
+        && numOrNull(request.resource.data.get('daily_requirement_kg', null))
+        && numOrNull(request.resource.data.get('storage_capacity_kg', null))
+        && numOrNull(request.resource.data.get('people_supported', null));
+      match /private/{doc} {
+        allow read, write: if isOwner(id) || isAdmin();
+      }
+    }
+
+    // Volunteers are private: only the owner and admins can read directly.
+    match /volunteers/{id} {
+      allow read: if isOwner(id) || isAdmin();
+      allow create, delete: if false;
+      allow update: if isOwner(id)
+        && changedKeys().hasOnly(['availability', 'service_area', 'vehicle', 'updated_at'])
+        && listMax(request.resource.data.get('availability', []), 7)
+        && strMax(request.resource.data.get('service_area', ''), 100)
+        && strMax(request.resource.data.get('vehicle', ''), 20);
+    }
+
+    // ---------- food listings ----------
+    match /food_listings/{listingId} {
+      // Public discovery: only live, unexpired listings. Owners/admins see everything.
+      allow read: if signedIn() && (
+        resource.data.donor_id == uid()
+        || isAdmin()
+        || (resource.data.status == 'available' && resource.data.expiry_time > request.time)
+      );
+
+      // Listings are created, changed and cancelled ONLY by the backend (it validates everything and
+      // writes the private pickup details). Letting clients write directly would let a verified donor
+      // store malformed documents that break browsing for everyone.
+      allow create, update, delete: if false;
+
+      // Full-size image (card views use the small thumbnail inside the listing doc).
+      match /media/{mediaId} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+      // Exact pickup address & contact: served by the backend only after approval.
+      match /private/{doc} {
+        allow read: if signedIn() && (
+          get(/databases/$(database)/documents/food_listings/$(listingId)).data.donor_id == uid()
+          || isAdmin());
+        allow write: if false;
+      }
+    }
+
+    // ---------- requests, assignments, tracking (backend writes only) ----------
+    match /food_requests/{id} {
+      allow read: if signedIn() && (
+        resource.data.requester_id == uid() || resource.data.donor_id == uid() || isAdmin());
+      allow write: if false;
+    }
+
+    match /pickup_assignments/{id} {
+      allow read: if signedIn() && (
+        uid() in resource.data.participants
+        || isAdmin()
+        || (role() == 'volunteer' && resource.data.status == 'open'));
+      allow write: if false;
+    }
+
+    match /delivery_tracking/{id} {
+      allow read: if signedIn() && (uid() in resource.data.participants || isAdmin());
+      allow write: if false;
+    }
+
+    // ---------- notifications ----------
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.user_id == uid();
+      allow create, delete: if false;
+      allow update: if signedIn() && resource.data.user_id == uid()
+        && changedKeys().hasOnly(['read']);
+    }
+
+    // ---------- impact & reports ----------
+    match /impact_records/{id} {
+      allow read: if signedIn() && (
+        resource.data.donor_id == uid() || resource.data.ngo_id == uid() || isAdmin());
+      allow write: if false;
+    }
+
+    match /reports/{id} {
+      allow read: if signedIn() && (resource.data.reporter_id == uid() || isAdmin());
+      allow create, update, delete: if false;      // backend only
+    }
+
+    // ---------- AI history (validated, backend-written) ----------
+    match /{coll}/{id} {
+      allow read: if signedIn() && coll in [
+          'restaurant_history', 'demand_history',
+          'food_listing_history', 'food_request_history'
+        ] && (resource.data.owner_id == uid() || isAdmin());
+      allow write: if false;
+    }
+
+    match /weather_history/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /model_training_metadata/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}
