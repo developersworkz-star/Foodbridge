@@ -40,7 +40,7 @@ export default function AdminVerifications() {
           return (
             <article key={v.uid} className="rounded-2xl border border-line bg-surface p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div><h3 className="text-lg font-bold">{v.organization_name ?? v.name}</h3><p className="text-sm text-muted">{v.role === "donor" ? "Food donor" : "NGO / charity"} · {v.organization_type?.replaceAll("_", " ")} · registered {formatDateTime(v.created_at)}</p></div>
+                <div><h3 className="text-lg font-bold">{v.organization_name ?? v.name}</h3><p className="text-sm text-muted">{v.role === "donor" ? "Food donor" : "NGO / charity"} · {v.organization_type?.replace(/_/g, " ")} · registered {formatDateTime(v.created_at)}</p></div>
               </div>
               <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
                 <div><dt className="inline text-muted">Contact: </dt><dd className="inline font-semibold">{v.name}</dd></div>

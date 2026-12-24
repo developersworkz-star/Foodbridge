@@ -34,7 +34,7 @@ export default function AdminOverview() {
         {audit.data && audit.data.length === 0 && <p className="mt-2 text-sm text-muted">Nothing yet. Every approval, suspension, takedown and report decision is recorded here.</p>}
         {audit.data && audit.data.length > 0 && (
           <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface text-sm">{audit.data.slice(0, 15).map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span><strong>{a.action.replaceAll("_", " ")}</strong> · {a.target_type} {a.target_id.slice(0, 8)}…{a.note && <span className="text-muted"> · “{a.note}”</span>}</span>
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span><strong>{a.action.replace(/_/g, " ")}</strong> · {a.target_type} {a.target_id.slice(0, 8)}…{a.note && <span className="text-muted"> · “{a.note}”</span>}</span>
               <span className="text-xs text-muted">{formatDateTime(a.created_at)}</span></li>))}</ul>
         )}
       </section>
