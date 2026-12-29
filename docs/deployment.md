@@ -76,6 +76,12 @@ Repository, **Settings, Secrets and variables, Actions**: add `BACKEND_URL` (the
 | 8 | Wait 20 minutes, reload | first load is slow (cold start), then normal |
 | 9 | Firebase console, Usage | reads and writes are far below the daily limits |
 
+### If the Vercel build fails
+Vercel runs `tsc -b && vite build`, so any TypeScript error stops the deploy even though `npm run dev` works. **Always run `cd frontend && npm run build` on your own machine before pushing.** If a build fails, the red lines name the file and line; send them to whoever maintains the code.
+
+### If sign-in or registration fails after deploying
+Open `https://<your-site>/login?debug=1` and `https://<your-api>/health/config`, and follow `docs/troubleshooting_auth.md`. The two usual causes are the website and the API pointing at **different Firebase projects**, and `create_admin` having been run against the development project.
+
 ## 8. Operating it
 - **Backups:** managed Firestore exports need the paid plan. On Spark, run `python -m scripts.backup_firestore` from `backend/` now and then; it writes JSON files that contain personal data, so keep them private (the `backups/` folder is git-ignored).
 - **Rules and indexes:** `firebase deploy --only firestore --project prod`.

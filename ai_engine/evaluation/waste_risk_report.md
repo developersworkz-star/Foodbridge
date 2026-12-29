@@ -1,4 +1,4 @@
-# Waste-risk report (v0006)
+# Waste-risk report (v0007)
 
 > **Synthetic-data experiment.** Labels come from the generator's own claim-probability formula, so these scores show whether the pipeline can recover that relationship, not how well real food waste can be predicted. **The live product uses the rule-based score, not this classifier.**
 

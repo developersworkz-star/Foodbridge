@@ -1,6 +1,9 @@
 import { Suspense, lazy } from "react";
 import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { ConfigBanner } from "@/components/layout/ConfigBanner";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
+import { ClaimsProblem } from "@/components/layout/SessionProblem";
+import { claimsMatch } from "@/lib/authClaims";
 import { useAuth } from "@/context/AuthContext";
 import DashboardLayout from "@/layouts/DashboardLayout";
 const AdminAnalytics = lazy(() => import("@/pages/Admin/AdminAnalytics"));
@@ -55,8 +58,10 @@ function NotFound() {
 
 /** UX-only guard; the server and Firestore rules are what actually enforce roles. */
 function RoleRoute({ role }: { role: Role }) {
-  const { profile } = useAuth();
-  return profile?.role === role ? <Outlet /> : <Navigate to="/app" replace />;
+  const { profile, claims } = useAuth();
+  if (profile?.role !== role) return <Navigate to="/app" replace />;
+  if (claims && !claimsMatch(profile, claims)) return <ClaimsProblem />;     // token and database disagree even after a refresh
+  return <Outlet />;
 }
 function RoleIndex() {
   const { profile } = useAuth();
@@ -66,6 +71,7 @@ function RoleIndex() {
 export default function App() {
   return (
     <Suspense fallback={<RouteFallback />}>
+    <ConfigBanner />
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/privacy" element={<Privacy />} />

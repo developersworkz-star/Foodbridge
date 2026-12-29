@@ -13,7 +13,7 @@ from app.middleware import auth as auth_mw
 
 client = TestClient(app, raise_server_exceptions=False)
 AUTH = {"Authorization": "Bearer test-token"}
-NO_TOKEN_CHECK = {"/health", "/api/public/stats", "/api/maintenance/sweep"}     # public, or protected by a shared secret instead
+NO_TOKEN_CHECK = {"/health", "/health/config", "/api/public/stats", "/api/maintenance/sweep"}     # public, or protected by a shared secret instead
 
 
 @pytest.fixture(autouse=True)
@@ -28,7 +28,7 @@ def as_user(monkeypatch):
     def _set(role, verified=True, **extra):
         monkeypatch.setattr(auth_mw, "get_app", lambda: None)
         monkeypatch.setattr(auth_mw.fb_auth, "verify_id_token",
-                            lambda token, app=None: {"uid": "u1", "role": role, "verified": verified, "email": "u@example.com", **extra})
+                            lambda token, app=None, **kw: {"uid": "u1", "role": role, "verified": verified, "email": "u@example.com", **extra})
     return _set
 
 
@@ -115,3 +115,46 @@ def test_openapi_lists_the_privacy_and_admin_endpoints():
     paths = client.get("/openapi.json").json()["paths"]
     for p in ("/api/account/export", "/api/account/delete", "/api/admin/overview", "/api/reports", "/api/ai/predict-surplus"):
         assert p in paths, p
+
+
+# ----------------------------------------------------------------------------- Phase 6b: authentication diagnostics
+def test_a_server_misconfiguration_is_reported_as_503_not_as_an_expired_session(monkeypatch):
+    from app.core.firebase_admin import ConfigError
+    def boom(): raise ConfigError("FIREBASE_PROJECT_ID is 'a' but the service-account key belongs to 'b'.")
+    monkeypatch.setattr(auth_mw, "get_app", boom)
+    r = client.get("/api/auth/me", headers=AUTH)
+    assert r.status_code == 503 and "expired" not in r.json()["detail"].lower() and "not a problem with your account" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("exc_name,status,fragment", [("ExpiredIdTokenError", 401, "expired"), ("InvalidIdTokenError", 401, "isn't valid for this site"),
+                                                      ("CertificateFetchError", 503, "temporarily unavailable")])
+def test_token_failures_get_honest_messages(monkeypatch, exc_name, status, fragment):
+    exc = type(exc_name, (Exception,), {})("detail")
+    monkeypatch.setattr(auth_mw, "get_app", lambda: None)
+    def fail(token, app=None, **kw): raise exc
+    monkeypatch.setattr(auth_mw.fb_auth, "verify_id_token", fail)
+    r = client.get("/api/auth/me", headers=AUTH)
+    assert r.status_code == status and fragment in r.json()["detail"]
+
+
+def test_health_config_is_public_and_leaks_no_secrets():
+    r = client.get("/health/config")
+    assert r.status_code == 200
+    body = r.text.lower()
+    for secret in ("private_key", "begin private", "client_email", "token"):
+        assert secret not in body
+    assert "credentials" in r.json() and "cors_origins" in r.json()
+
+
+def test_admin_token_passes_the_admin_guard_but_a_donor_does_not(as_user):
+    from fastapi import Depends, FastAPI
+    mini = FastAPI()
+    @mini.get("/admin-only")
+    def admin_only(u=Depends(auth_mw.require_verified("admin"))): return {"uid": u.uid}
+    c = TestClient(mini, raise_server_exceptions=False)
+    as_user("admin")
+    assert c.get("/admin-only", headers=AUTH).status_code == 200
+    as_user("donor")
+    assert c.get("/admin-only", headers=AUTH).status_code == 403
+    as_user("admin", verified=False)                       # an admin claim without 'verified' must not work
+    assert c.get("/admin-only", headers=AUTH).status_code == 403

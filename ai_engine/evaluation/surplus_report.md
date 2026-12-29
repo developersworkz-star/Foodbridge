@@ -1,4 +1,4 @@
-# Surplus model report (v0006)
+# Surplus model report (v0007)
 
 > **Synthetic-data experiment.** Every training row is synthetic. These numbers measure how well the pipeline recovers the generator's assumptions, not real-world performance.
 

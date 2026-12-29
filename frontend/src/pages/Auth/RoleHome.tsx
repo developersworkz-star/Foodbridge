@@ -7,13 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { useAuth } from "@/context/AuthContext";
-import { ApiError, api } from "@/services/api";
+import { claimsMatch } from "@/lib/authClaims";
+import { API, ApiError, api } from "@/services/api";
+import { firebaseDiagnostics } from "@/services/firebase";
 
 const ROLE_LABEL = { donor: "Food donor", ngo: "NGO / charity", consumer: "Consumer", volunteer: "Volunteer", admin: "Admin" } as const;
 
 /** Account details, your data (download / delete) and legal links. Available to every role at /app/account. */
 export default function Account() {
-  const { profile, user, signOut } = useAuth();
+  const { profile, user, signOut, claims, tokenExpires, refreshSignIn } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState<"export" | "delete" | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -60,6 +62,19 @@ export default function Account() {
           </dd>
         </div>
       </dl>
+
+      <details className="mt-6 rounded-2xl border border-line bg-surface p-5 text-sm">
+        <summary className="cursor-pointer text-base font-bold">Sign-in details</summary>
+        <dl className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+          <div><dt className="inline text-muted">Role in the database: </dt><dd className="inline font-semibold">{profile.role}{profile.verified ? " (verified)" : ""}</dd></div>
+          <div><dt className="inline text-muted">Role in your sign-in: </dt><dd className="inline font-semibold">{claims ? `${claims.role ?? "none"}${claims.verified ? " (verified)" : ""}` : "reading…"}</dd></div>
+          <div><dt className="inline text-muted">Sign-in valid until: </dt><dd className="inline font-semibold">{tokenExpires ? new Date(tokenExpires).toLocaleTimeString() : "…"}</dd></div>
+          <div><dt className="inline text-muted">Firebase project: </dt><dd className="inline font-semibold">{firebaseDiagnostics.projectId ?? "not set"}</dd></div>
+          <div className="sm:col-span-2"><dt className="inline text-muted">API: </dt><dd className="inline break-all font-semibold">{API.url || "not set"}</dd></div>
+        </dl>
+        {claims && !claimsMatch(profile, claims) && <p role="alert" className="mt-3 rounded-xl bg-warn/10 p-3">Your sign-in is out of date compared with your account. Press the button below.</p>}
+        <Button variant="outline" size="sm" className="mt-3" onClick={async () => { try { await refreshSignIn(); toast.success("Sign-in refreshed."); } catch { toast.error("Couldn't refresh. Sign out and in again."); } }}>Refresh my sign-in</Button>
+      </details>
 
       <section className="mt-8 rounded-2xl border border-line bg-surface p-5">
         <h2 className="text-xl font-bold">Your data</h2>

@@ -2,9 +2,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
+import { AuthDiagnostics } from "@/components/AuthDiagnostics";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { authErrorMessage, useAuth } from "@/context/AuthContext";
@@ -19,6 +20,7 @@ type Values = z.infer<typeof schema>;
 export default function Login() {
   const { user, signIn, signInWithGoogle, resetPassword } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [busy, setBusy] = useState(false);
   const { register, handleSubmit, getValues, trigger, formState: { errors } } =
     useForm<Values>({ resolver: zodResolver(schema) });
@@ -64,6 +66,7 @@ export default function Login() {
       <p className="mt-6 text-center text-sm text-muted">
         New to FoodBridge? <Link to="/register" className="font-semibold text-brand hover:underline">Create an account</Link>
       </p>
+      {params.get("debug") === "1" && <AuthDiagnostics />}
     </AuthShell>
   );
 }

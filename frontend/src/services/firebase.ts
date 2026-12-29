@@ -11,7 +11,9 @@ const config = {
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined,
   appId: env.VITE_FIREBASE_APP_ID as string | undefined,
 };
-const useEmulators = env.VITE_USE_EMULATORS === "true";
+// The emulator switch only works in `npm run dev`. A stray VITE_USE_EMULATORS=true in a production build is ignored
+// (it would point sign-in at 127.0.0.1 and break every visitor).
+const useEmulators = Boolean(env.DEV) && env.VITE_USE_EMULATORS === "true";
 
 /** False until frontend/.env is filled in. The landing page still renders; auth pages explain what's missing. */
 export const firebaseConfigured = Boolean(config.apiKey && config.projectId && config.appId) || useEmulators;
@@ -33,5 +35,15 @@ if (firebaseConfigured) {
     connectFirestoreEmulator(db, "127.0.0.1", 8080);
   }
 }
+
+/** Non-secret facts about which Firebase project this build talks to (shown by /login?debug=1 and the Account page). */
+export const firebaseDiagnostics = {
+  mode: useEmulators ? "emulator" : "live",
+  projectId: config.projectId ?? null,
+  authDomain: config.authDomain ?? null,
+  hasApiKey: Boolean(config.apiKey),
+  authDomainLooksStandard: Boolean(config.authDomain && /\.(firebaseapp\.com|web\.app)$/.test(config.authDomain)),
+  emulatorFlagIgnored: Boolean(env.PROD) && env.VITE_USE_EMULATORS === "true",
+};
 
 export { app, auth, db };

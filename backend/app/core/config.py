@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        return [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]   # "https://x.app/" would never match a browser Origin
 
     @property
     def is_production(self) -> bool:

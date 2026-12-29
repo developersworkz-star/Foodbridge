@@ -173,3 +173,8 @@ export interface ImpactSummary {
   monthly: ({ month: string } & ImpactBucket)[]; categories: ({ category: string } & ImpactBucket)[]; locations: ({ city: string } & ImpactBucket)[];
 }
 export interface AdminAnalytics extends ImpactSummary { truncated: boolean; generated_at: string; note: string }
+
+export interface BackendConfig {
+  environment: string; configured_project_id: string | null; cors_origins: string[];
+  credentials: "ok" | "error"; admin_sdk_project_id?: string; project_match?: boolean; error?: string; detail?: string;
+}

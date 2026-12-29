@@ -1,7 +1,9 @@
-import type { AdminAnalytics, AdminListing, AdminOverview, AdminPickup, AdminReport, AdminUser, AssignmentDetails, AuditEntry, SafetySignal, VerificationItem, DemandForecast, Listing, ListingInput, ModelStatusEntry, NgoSuggestions, PickupInfo, Profile, PublicStats, RegisterPayload, RestaurantDayInput, SurplusPrediction, WasteRisk } from "@/types";
+import type { AdminAnalytics, BackendConfig, AdminListing, AdminOverview, AdminPickup, AdminReport, AdminUser, AssignmentDetails, AuditEntry, SafetySignal, VerificationItem, DemandForecast, Listing, ListingInput, ModelStatusEntry, NgoSuggestions, PickupInfo, Profile, PublicStats, RegisterPayload, RestaurantDayInput, SurplusPrediction, WasteRisk } from "@/types";
+import { resolveApiBase } from "@/lib/apiConfig";
 import { auth } from "./firebase";
 
-const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "http://localhost:8000";
+/** Where the API is. A production build never falls back to a local address; see lib/apiConfig.ts. */
+export const API = resolveApiBase(import.meta.env.VITE_API_BASE_URL as string | undefined, Boolean(import.meta.env.PROD));
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -19,18 +21,30 @@ function detailToMessage(detail: unknown): string {
 }
 
 async function request<T>(path: string, init: RequestInit & { authed?: boolean } = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-  if (init.body) headers.set("Content-Type", "application/json");
+  if (!API.ok) throw new ApiError(0, `This site isn't configured correctly: ${API.problem}`);
+
+  const send = async (token?: string): Promise<Response> => {
+    const headers = new Headers(init.headers);
+    if (init.body) headers.set("Content-Type", "application/json");
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    try {
+      return await fetch(`${API.url}${path}`, { ...init, headers });
+    } catch {
+      throw new ApiError(0, "Can't reach the FoodBridge server. Check your connection, or wait a minute if the server was asleep.");
+    }
+  };
+
+  let token: string | undefined;
   if (init.authed) {
-    const token = await auth?.currentUser?.getIdToken();
+    token = await auth?.currentUser?.getIdToken();           // the Firebase SDK refreshes an expired token by itself
     if (!token) throw new ApiError(401, "Sign in to continue.");
-    headers.set("Authorization", `Bearer ${token}`);
   }
-  let res: Response;
-  try {
-    res = await fetch(`${BASE}${path}`, { ...init, headers });
-  } catch {
-    throw new ApiError(0, "Can't reach the FoodBridge server. Check your connection, or that the backend is running.");
+  let res = await send(token);
+  if (res.status === 401 && init.authed) {
+    // The token may have expired between getting it and the server checking it. Get a fresh one and retry once, so people
+    // aren't bothered unnecessarily. If it still fails, the server's real reason is shown and the person stays signed in.
+    const fresh = await auth?.currentUser?.getIdToken(true).catch(() => undefined);
+    if (fresh && fresh !== token) res = await send(fresh);
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -43,6 +57,7 @@ export const api = {
   registerProfile: (payload: RegisterPayload) =>
     request<Profile>("/api/auth/register", { method: "POST", body: JSON.stringify(payload), authed: true }),
   publicStats: () => request<PublicStats>("/api/public/stats"),
+  backendConfig: () => request<BackendConfig>("/health/config"),
 
   createListing: (body: ListingInput) =>
     request<{ id: string }>("/api/listings", { method: "POST", body: JSON.stringify(body), authed: true }),
