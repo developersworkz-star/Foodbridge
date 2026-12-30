@@ -20,6 +20,7 @@ const MESSAGES: Record<string, string> = {
   "auth/user-disabled": "This account has been suspended. Contact support if you think this is a mistake.",
   "auth/web-storage-unsupported": "Your browser is blocking the storage sign-in needs. Allow cookies and site data for this site, or try another browser.",
   "auth/operation-not-supported-in-this-environment": "This browser can't complete Google sign-in here. Try a different browser, or sign in with email and password.",
+  "auth/auth-domain-config-required": "Google sign-in is switched off because this site was built without its Firebase auth domain. The site owner must set VITE_FIREBASE_AUTH_DOMAIN (for example foodbridge-prod.firebaseapp.com) in Vercel's environment variables and redeploy.",
   "auth/internal-error": "Sign-in hit an internal error. The site owner should check that VITE_FIREBASE_AUTH_DOMAIN is <project>.firebaseapp.com, then try again.",
 };
 

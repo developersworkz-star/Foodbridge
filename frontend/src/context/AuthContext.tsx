@@ -13,7 +13,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { authErrorCode } from "@/lib/authErrors";
 import { claimsMatch, readClaims, type TokenClaims } from "@/lib/authClaims";
 import { api } from "@/services/api";
-import { auth, db } from "@/services/firebase";
+import { auth, db, firebaseDiagnostics } from "@/services/firebase";
 import type { Profile, RegisterPayload } from "@/types";
 
 export type ProfileError = "permission" | "unavailable" | null;
@@ -122,7 +122,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await logged("sign-in", () => signInWithEmailAndPassword(requireAuth(), email, password));
   }, []);
   const signInWithGoogle = useCallback(async () => {
-    await logged("Google sign-in", () => signInWithPopup(requireAuth(), new GoogleAuthProvider()));
+    await logged("Google sign-in", async () => {
+      if (!firebaseDiagnostics.authDomain) {      // the Firebase SDK would fail later with a confusing error; say what's wrong now
+        throw Object.assign(new Error("Missing VITE_FIREBASE_AUTH_DOMAIN"), { code: "auth/auth-domain-config-required" });
+      }
+      return signInWithPopup(requireAuth(), new GoogleAuthProvider());
+    });
   }, []);
   const resetPassword = useCallback(async (email: string) => {
     await sendPasswordResetEmail(requireAuth(), email);

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/layout/Logo";
-import { firebaseConfigured } from "@/services/firebase";
+import { firebaseConfigured, firebaseDiagnostics } from "@/services/firebase";
 
 export function AuthShell({ title, subtitle, children, wide }: {
   title: string; subtitle?: string; children: ReactNode; wide?: boolean;
@@ -15,6 +15,12 @@ export function AuthShell({ title, subtitle, children, wide }: {
           <p role="alert" className="mt-5 rounded-xl border border-warn/40 bg-warn/10 p-3.5 text-sm">
             Firebase isn't configured yet, so sign-in is off. Copy <code>frontend/.env.example</code> to{" "}
             <code>frontend/.env</code> and fill in your project values (see <code>docs/setup_guide.md</code>).
+          </p>
+        )}
+        {firebaseConfigured && !firebaseDiagnostics.authDomain && (
+          <p role="alert" className="mt-5 rounded-xl border border-warn/40 bg-warn/10 p-3.5 text-sm">
+            Google sign-in is off on this site: <code>VITE_FIREBASE_AUTH_DOMAIN</code> is missing from the build. Email and password still work.
+            Site owner: add it in Vercel (value <code>{firebaseDiagnostics.projectId ?? "<project>"}.firebaseapp.com</code>) and redeploy. Open <code>/login?debug=1</code> to check.
           </p>
         )}
         <div className="mt-6">{children}</div>

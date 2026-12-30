@@ -8,7 +8,7 @@
 | AI engine (leakage guards, cleaning, rules, retraining gate) | `ai_engine/tests` | 14 | from the project folder: `python -m pytest ai_engine/tests` | same |
 | Inference on the saved models | `backend/tests/test_ai_inference.py` | (included above) | same | models built for your machine: `python -m ai_engine.training.train_all` (skipped, not failed, otherwise) |
 | Frontend logic | `frontend/tests` | 21 cases | `cd frontend && npm test` | `npm install` |
-| Firestore security rules | `database/rules_tests` | 18 groups (about 90 assertions) | `npm --prefix database/rules_tests install`, then `firebase emulators:exec --only firestore "npm --prefix database/rules_tests test"` | Java + firebase-tools |
+| Firestore security rules | `database/rules_tests` | 18 groups (about 90 assertions) | `npm --prefix database/rules_tests install`, then `firebase emulators:exec --only firestore "npm --prefix database/rules_tests test"` | **Java 25 or newer** (current firebase-tools refuses older versions) + firebase-tools |
 | Type check and production build | frontend | | `cd frontend && npm run build` | `npm install` |
 | CI | `.github/workflows/ci.yml` | 3 jobs | on every push | GitHub |
 
@@ -28,6 +28,9 @@ Reproduce with `python -m ai_engine.training.train_all`; the full reports are in
 - Live Firebase, Open-Meteo, OpenStreetMap, push notifications and the Render/Vercel deployment itself.
 - Firestore transactions under real concurrency (the logic is unit-tested; the database behaviour is not load-tested).
 - Load and performance under real traffic. The free-tier limits in `docs/deployment.md` are estimates.
+
+## Type errors only show up in the build
+`npm run dev` doesn't type-check. Run `npm run build` (it runs the TypeScript compiler) before every push; CI and Vercel do the same and fail on any type error.
 
 ## When a test fails
 Copy the failing test name and the first error lines. Tests that depend on the saved AI models are skipped, not failed, if the models were built with a different scikit-learn; run `train_all` and rerun.

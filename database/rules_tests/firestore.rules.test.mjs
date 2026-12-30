@@ -57,7 +57,7 @@ const anon = () => env.unauthenticatedContext().firestore();
 
 // ------------------------------------------------------------------ users
 test('users: cannot escalate own role, status or verification', async () => {
-  for (const patch of [{ role: 'admin' }, { status: 'active' }, { verified: true }, { verification_status: 'approved' }])
+  for (const patch of [{ role: 'admin' }, { status: 'suspended' }, { verified: true }, { verification_status: 'approved' }])
     await assertFails(updateDoc(doc(donor(), 'users/donor1'), patch));
   await assertSucceeds(updateDoc(doc(donor(), 'users/donor1'), { name: 'New name' }));
 });
@@ -145,13 +145,13 @@ test('ngo profile: valid edits pass; wrong types, oversized lists and protected 
   await assertFails(updateDoc(doc(ngo(), 'ngos/ngo1'), { categories_accepted: Array(11).fill('x') }));
   await assertFails(updateDoc(doc(ngo(), 'ngos/ngo1'), { categories_accepted: 'bakery' }));
   await assertFails(updateDoc(doc(ngo(), 'ngos/ngo1'), { description: 'x'.repeat(501) }));
-  await assertFails(updateDoc(doc(ngo(), 'ngos/ngo1'), { verification_status: 'approved' }));
+  await assertFails(updateDoc(doc(ngo(), 'ngos/ngo1'), { verification_status: 'pending' }));      // (a value that differs from the stored 'approved')
   await assertFails(updateDoc(doc(ngo(), 'ngos/ngo1'), { requests_accepted: 999 }));
   await assertFails(updateDoc(doc(ngo2(), 'ngos/ngo1'), { description: 'hijack' }));
 });
 test('business and volunteer profiles: limits and ownership', async () => {
   await assertSucceeds(updateDoc(doc(donor(), 'businesses/donor1'), { description: 'Family run', updated_at: serverTimestamp() }));
-  await assertFails(updateDoc(doc(donor(), 'businesses/donor1'), { verification_status: 'approved' }));
+  await assertFails(updateDoc(doc(donor(), 'businesses/donor1'), { verification_status: 'pending' }));
   await assertFails(updateDoc(doc(donor(), 'businesses/donor1'), { description: 'x'.repeat(501) }));
   await assertSucceeds(updateDoc(doc(vol(), 'volunteers/vol1'), { availability: ['mon', 'tue'], service_area: 'Benz Circle', vehicle: 'bicycle' }));
   await assertFails(updateDoc(doc(vol(), 'volunteers/vol1'), { availability: Array(8).fill('mon') }));

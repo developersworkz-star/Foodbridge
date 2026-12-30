@@ -9,6 +9,7 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage(firebaseError("auth/invalid-api-key"))).toContain("production Firebase project");
     expect(authErrorMessage(firebaseError("auth/internal-error"))).toContain("VITE_FIREBASE_AUTH_DOMAIN");
     expect(authErrorMessage(firebaseError("auth/cancelled-popup-request"))).toContain("already open");
+    expect(authErrorMessage(firebaseError("auth/auth-domain-config-required"))).toContain("VITE_FIREBASE_AUTH_DOMAIN");
     expect(authErrorMessage(firebaseError("auth/user-disabled"))).toContain("suspended");
     expect(authErrorMessage(firebaseError("auth/account-exists-with-different-credential"))).toContain("different sign-in method");
   });

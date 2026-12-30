@@ -13,8 +13,10 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 @router.post("/register", response_model=ProfileResponse, status_code=201)
 @limiter.limit(get_settings().rate_limit_write)
 def register(request: Request, body: RegisterRequest, user: CurrentUser = Depends(get_current_user)):
-    if user.role:  # already has a role claim -> already registered
-        raise HTTPException(status.HTTP_409_CONFLICT, "This account already has a profile.")
+    # Duplicates are refused inside create_profile's transaction (the profile document already exists -> 409). We deliberately do
+    # NOT refuse on the role claim alone: after a database wipe the sign-in still carries an old role but has no profile, and that
+    # account must be able to register again. Registering always resets the claims (donors/NGOs back to unverified), so this
+    # can't be used to gain privileges, and 'admin' can't be chosen here.
     try:
         return auth_service.register_user(user.uid, user.email, body)
     except user_repo.UserAlreadyExists:

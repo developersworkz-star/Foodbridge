@@ -158,3 +158,16 @@ def test_admin_token_passes_the_admin_guard_but_a_donor_does_not(as_user):
     assert c.get("/admin-only", headers=AUTH).status_code == 403
     as_user("admin", verified=False)                       # an admin claim without 'verified' must not work
     assert c.get("/admin-only", headers=AUTH).status_code == 403
+
+
+# ----------------------------------------------------------------------------- consent is enforced by the SERVER
+def test_registration_without_accepting_the_terms_is_refused_when_the_field_is_omitted(as_user):
+    as_user(None)                                  # a brand-new Firebase account has no role yet
+    r = client.post("/api/auth/register", headers=AUTH, json={"role": "consumer", "name": "Asha Rao"})
+    assert r.status_code == 422 and "accept the terms" in r.text.lower()
+
+
+def test_registration_with_accept_terms_false_is_refused(as_user):
+    as_user(None)
+    r = client.post("/api/auth/register", headers=AUTH, json={"role": "consumer", "name": "Asha Rao", "accept_terms": False})
+    assert r.status_code == 422

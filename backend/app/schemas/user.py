@@ -15,7 +15,9 @@ class RegisterRequest(BaseModel):
     organization_type: Optional[OrgType] = None
     address: Optional[str] = Field(default=None, min_length=5, max_length=300)
     city: Optional[str] = Field(default=None, max_length=80)
-    accept_terms: bool = False        # must be true: the Terms of Service and Privacy Policy
+    # Must be true. validate_default=True is essential: Pydantic skips validators for omitted fields, which would let a request that
+    # simply leaves this out register without consent.
+    accept_terms: bool = Field(default=False, validate_default=True)
     registration_number: Optional[str] = Field(default=None, max_length=60)   # e.g. FSSAI licence / NGO registration (optional evidence for admin review)
     website: Optional[str] = Field(default=None, max_length=200)
 

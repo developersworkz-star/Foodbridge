@@ -50,3 +50,6 @@ After changing any `VITE_` value, redeploy the site; after changing Render varia
 
 ## The "inline script" Content-Security-Policy warning
 It was not caused by Firebase or Google sign-in. The only inline script was our own light/dark-mode snippet in `index.html`. It now lives in `public/theme-init.js`, so the warning is gone **without** adding `unsafe-inline`. The policy is still report-only.
+
+## After wiping the database
+Deleting Firestore data does **not** delete the sign-in accounts. Those accounts keep their role inside the token but have no profile. Registering again now works for them (the server rebuilds the profile). For a completely clean start, also delete the people in Firebase, **Authentication, Users**. Then: sign up on the live site, run `create_admin` with the production key (see "Making an admin in PRODUCTION"), and press **Account, Sign-in details, Refresh my sign-in**.
